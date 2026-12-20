@@ -1,0 +1,15 @@
+{
+  "name": "srt-keeplist",
+  "version": "0.1.0",
+  "description": "Retime SRT captions to match the sections you keep in a video edit.",
+  "license": "MIT",
+  "main": "./core.js",
+  "bin": { "srt-keeplist": "./cli.js" },
+  "engines": { "node": ">=20" },
+  "files": ["core.js", "cli.js", "web", "index.html", "examples", "scripts/build.js"],
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.js"
+  },
+  "keywords": ["srt", "captions", "subtitles", "video-editing", "retime"]
+}

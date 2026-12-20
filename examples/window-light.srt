@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:01,100
+Take two.
+
+2
+00:00:01,250 --> 00:00:03,650
+You only need one light.
+
+3
+00:00:03,800 --> 00:00:06,250
+Start with a window.
+
+4
+00:00:06,500 --> 00:00:08,200
+Let me move the camera.
+
+5
+00:00:08,500 --> 00:00:10,500
+Turn off the ceiling lights.
+
+6
+00:00:10,650 --> 00:00:13,500
+See how the shadows soften here?
+
+7
+00:00:13,650 --> 00:00:15,850
+Let's try one more angle.
+
+8
+00:00:16,000 --> 00:00:18,750
+Bounce the light with a white card.
+
+9
+00:00:19,000 --> 00:00:21,000
+That's the whole setup.
