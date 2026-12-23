@@ -1,12 +1,14 @@
 # Trelline Caption Cut · SRT Keeplist
 
+[Open the editor](https://trelline-keeplist.onrender.com/) · [Download the agent skill](https://trelline-keeplist.onrender.com/trelline-caption-cut.zip) · [Offline HTML](https://trelline-keeplist.onrender.com/SRT-Keeplist.html)
+
 Turn transcript lines into a cut list, or use an existing LosslessCut CSV to retime external subtitles. Caption Cut runs locally in your browser. The same engine powers the SRT Keeplist command-line tool and the Trelline Caption Cut editing skill. No subscription, server or API key is required.
 
 ![Source and output timelines, three kept sections and one caption marked for review](docs/editor.png)
 
 ## Try the example
 
-Open [index.html](index.html) from a downloaded copy of this folder. It runs directly in a modern browser with no server, uploads, analytics or installation.
+Open the editor above or open [index.html](index.html) from a downloaded copy of this folder. Caption processing runs directly in a modern browser with no uploads, analytics or installation.
 
 1. The example trims a 21-second lighting tutorial down to 14 seconds. Select **Review** to see the one caption that crosses an edit.
 2. Click that row to correct its wording, then select **Export SRT** to download the new file. The original stays unchanged.
