@@ -1,6 +1,9 @@
 'use strict';
 (() => {
-  const { parseSrt, parseCuts, retime, formatSrt } = window.SrtKeeplist;
+  const { parseSrt, parseCuts, retime, formatSrt, formatLosslessCutCsv } = window.SrtKeeplist;
+  if (/^https?:$/.test(location.protocol)) {
+    document.querySelectorAll('.webOnly').forEach(link => { link.hidden = false; });
+  }
   const el = id => document.getElementById(id);
   const source = el('source'), cuts = el('cuts'), graph = el('graph'), rows = el('rows');
   const editor = el('editor'), words = el('words');
@@ -22,6 +25,8 @@
 
   let data, fileName, reviewOnly = false, limit = 100, current = 0, pending = 0;
   let usingDemoRanges = false;
+  let cutFile = '';
+  let pendingRanges = false;
   const edits = new Map();
   const pad = n => String(n).padStart(2, '0');
   function clock(ms, fraction = true) {
@@ -148,16 +153,22 @@
     let problem;
     try {
       const original = parseSrt(source.value);
-      const ranges = parseCuts(cuts.value);
+      let skipped = 0;
+      const ranges = parseCuts(cuts.value, {cues:original, onMarker:() => { skipped++; }});
       const result = retime(original, ranges);
       const total = ranges.concat(original).reduce((max,r) => Math.max(max,r.end),0);
-      data = { original, ranges, result, total, flags:new Set(result.review) };
+      data = { original, ranges, result, total, skipped, flags:new Set(result.review) };
     } catch (err) { problem = err.message; }
     el('filename').textContent = fileName;
     el('oldTime').textContent = data ? clock(data.total) : '—';
     el('newTime').textContent = data ? clock(data.result.duration) : '—';
-    el('count').textContent = data ? data.ranges.length + (data.ranges.length === 1 ? ' range' : ' ranges') : '';
+    el('count').textContent = data ? [
+      cutFile,
+      data.ranges.length + (data.ranges.length === 1 ? ' range' : ' ranges'),
+      data.skipped ? data.skipped + ' marker(s) skipped' : ''
+    ].filter(Boolean).join(' · ') : '';
     el('download').disabled = !data?.result.cues.length;
+    el('csvExport').disabled = !data;
     el('stats').textContent = data ? [
       data.original.length + ' in', data.result.cues.length + ' out', data.result.dropped + ' removed',
       data.result.repeated + ' repeated'
@@ -182,9 +193,10 @@
     input.addEventListener('input', () => {
       pending++;
       edits.clear();
-      if (input === cuts) usingDemoRanges = false;
+      if (input === cuts) { usingDemoRanges = false; cutFile = ''; pendingRanges = false; }
       if (input === source) {
         fileName = 'Pasted or edited SRT';
+        pendingRanges = false;
         if (usingDemoRanges) {
           try {
             const cues = parseSrt(source.value);
@@ -201,6 +213,8 @@
     edits.clear();
     fileName = 'window-light.srt  ·  Example';
     usingDemoRanges = true;
+    cutFile = '';
+    pendingRanges = false;
     source.value = formatSrt(example);
     cuts.value = '1.250 - 6.250\n8.500 - 12.500\n16.000 - 21.000';
     source.scrollTop = cuts.scrollTop = 0;
@@ -231,51 +245,84 @@
     rows.querySelector('[data-id="' + current + '"]')?.focus();
   };
 
-  async function readFile(file) {
-    if (!file) return;
+  async function readFiles(files, asCsv = false) {
+    if (!files.length) return;
     const id = ++pending;
     try {
-      const bytes = await file.arrayBuffer();
+      let inputFile, captions, captionText, csvFile, csvText;
+      for (const file of files) {
+        const bytes = await file.arrayBuffer();
+        let text;
+        try { text = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+        catch { throw new Error('Save the file as UTF-8 and try again.'); }
+        if (asCsv || /\.(csv|txt)$/i.test(file.name)) {
+          if (csvFile) throw new Error('Drop one CSV and one SRT together.');
+          csvFile = file;
+          csvText = text;
+        } else {
+          if (inputFile) throw new Error('Drop one SRT and one CSV together.');
+          captions = parseSrt(text);
+          inputFile = file;
+          captionText = text;
+        }
+      }
       if (pending !== id) return;
-      let text;
-      try { text = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
-      catch { throw new Error('Please save the subtitle file as UTF-8.'); }
-      const captions = parseSrt(text);
+      if (csvFile) parseCuts(csvText, {cues:captions || parseSrt(source.value)});
       if (!discardEdits()) return;
-      source.value = text;
+      if (inputFile) {
+        source.value = captionText;
+        fileName = inputFile.name;
+        if (!pendingRanges) {
+          cutFile = '';
+          cuts.value = '0 - ' + captions.reduce((max,c) => Math.max(max,c.end),0)/1000;
+        }
+        pendingRanges = false;
+      }
+      if (csvFile) {
+        cuts.value = csvText;
+        cutFile = csvFile.name;
+        pendingRanges = !inputFile && fileName === 'window-light.srt  ·  Example';
+      }
       usingDemoRanges = false;
-      fileName = file.name;
-      cuts.value = '0 - ' + captions.reduce((max,c) => Math.max(max,c.end),0)/1000;
       source.scrollTop = cuts.scrollTop = 0;
       update();
     } catch (err) { alert('Could not open this file. ' + err.message); }
   }
   el('open').onclick = () => el('fileInput').click();
-  el('fileInput').onchange = event => {
-    readFile(event.target.files[0]);
-    event.target.value = '';
-  };
+  el('importCsv').onclick = () => el('csvInput').click();
+  for (const control of ['fileInput','csvInput']) {
+    el(control).onchange = event => {
+      readFiles(Array.from(event.target.files),control === 'csvInput');
+      event.target.value = '';
+    };
+  }
   window.addEventListener('dragover', e => {
     if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); source.classList.add('drag'); }
   });
   window.addEventListener('dragleave', e => { if (!e.relatedTarget) source.classList.remove('drag'); });
   window.addEventListener('drop', e => {
     source.classList.remove('drag');
-    if (e.dataTransfer.files.length) { e.preventDefault(); readFile(e.dataTransfer.files[0]); }
+    if (e.dataTransfer.files.length) { e.preventDefault(); readFiles(Array.from(e.dataTransfer.files)); }
   });
   el('download').onclick = () => {
     if (!data?.result.cues.length) return;
     const cues = data.result.cues.map((cue,i) => edits.has(i) ? {...cue,text:edits.get(i)} : cue);
-    const blob = new Blob([formatSrt(cues)],{type:'application/x-subrip;charset=utf-8'});
+    saveFile(formatSrt(cues), 'application/x-subrip', '-recut.srt');
+  };
+  el('csvExport').onclick = () => {
+    if (data) saveFile(formatLosslessCutCsv(data.ranges), 'text/csv', '-cuts.csv');
+  };
+  function saveFile(text, type, suffix) {
+    const blob = new Blob([text],{type:type + ';charset=utf-8'});
     const link = document.createElement('a');
     const base = fileName.endsWith('Example') ? 'window-light' : fileName.replace(/\.srt$/i,'');
-    link.download = (fileName === 'Pasted or edited SRT' ? 'captions' : base) + '-recut.srt';
+    link.download = (fileName === 'Pasted or edited SRT' ? 'captions' : base) + suffix;
     link.href = URL.createObjectURL(blob);
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href),10000);
-  };
+  }
   new ResizeObserver(draw).observe(graph);
   reset();
 })();

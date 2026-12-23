@@ -9,7 +9,7 @@ const { parseSrt, formatSrt, parseCuts, retime } = require("../core.js");
 const cue = (start, end, text = "Line") => ({ start, end, text });
 const range = (start, end) => ({ start, end });
 
-test("a plain browser script exposes the same four functions", () => {
+test("a plain browser script exposes the retiming API", () => {
   const context = {};
   vm.runInNewContext(fs.readFileSync(require.resolve("../core.js"), "utf8"), context);
   const api = context.SrtKeeplist;

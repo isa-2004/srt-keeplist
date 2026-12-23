@@ -5,6 +5,15 @@
   font-family:"Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--paper);
 }
 body,h1,h2,p { margin:0 }
+a { color:#23654f; font-weight:600; text-underline-offset:3px }
+a:hover { color:#13392d }
+.brand span { font-weight:450; color:#556662; letter-spacing:-.5px }
+.actions button,.right a { white-space:nowrap }
+.intro p { max-width:620px }
+#csvExport { padding:12px 17px; font-size:14px }
+#count { margin-top:8px }
+#hint code { color:#18563c; white-space:nowrap }
+#guide { overflow-y:auto }
 body { font-size:14px }
 .wrap { width:min(1160px,92%); margin:auto }
 header { border-bottom:1px solid var(--line); background:#fff }
@@ -79,6 +88,10 @@ dialog p { margin:10px 0 16px; font-size:14px }
 .x { position:absolute; top:19px; right:15px }
 .end { justify-content:space-between; margin-top:20px }
 pre { font:13px/1.7 var(--mono); background:#f1f6f3; padding:14px; border-radius:10px; overflow-x:auto }
+@media(max-width:1070px) {
+  .intro { flex-wrap:wrap }
+  .actions { margin-top:6px }
+}
 @media(max-width:900px) {
   .workspace { grid-template-columns:1fr }
   .intro { flex-wrap:wrap; margin:24px 0 20px; gap:16px }
@@ -89,12 +102,26 @@ pre { font:13px/1.7 var(--mono); background:#f1f6f3; padding:14px; border-radius
   .track { flex-basis:78px }
   .track span { font-size:11px }
 }
+@media(max-width:740px) {
+  .privacy { display:none }
+  .right { gap:10px }
+  .brand { font-size:18px; gap:6px }
+  footer { flex-wrap:wrap }
+}
 @media(max-width:570px) {
   .wrap { width:93% }
   .bar { height:59px }
   .privacy { display:none }
   .intro p { font-size:14px; max-width:95% }
-  .actions { width:100%; justify-content:space-between; flex-direction:row-reverse }
+  .actions { width:100%; justify-content:space-between; flex-direction:row-reverse; gap:3px }
+  .actions button,#csvExport { font-size:12px; padding:10px 7px; gap:4px }
+  .actions svg { display:none }
+  .bar { height:auto; padding:12px 0; gap:4px; flex-wrap:wrap }
+  .brand svg { width:26px; height:25px }
+  .right a,.right button { font-size:12px }
+  .right button { padding:5px; gap:3px }
+  .right button svg { display:none }
+  .right { gap:4px }
   .card { padding:15px }
   #timeline { padding:10px 15px }
   .track { flex-basis:68px; padding:18px 0 }

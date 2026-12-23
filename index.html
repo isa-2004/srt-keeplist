@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Retime SRT subtitles to follow your video cuts. Offline and private.">
-  <title>SRT Keeplist · Subtitle editor</title>
+  <meta name="description" content="Build a short edit from transcript lines or import a LosslessCut CSV. Export a matching SRT and cut list. Free and local in your browser.">
+  <title>Trelline Caption Cut · SRT Keeplist</title>
   <link rel="stylesheet" href="web/style.css">
 </head>
 <body>
@@ -18,14 +18,16 @@
     <symbol id="edit" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1zm9-9 5 5"/></symbol>
   </svg>
   <header><div class="wrap bar">
-    <div class="brand"><svg aria-hidden="true" width="34" height="31" viewBox="0 0 34 31" fill="currentColor"><path d="M2 2h20l-5 11H2a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm24 0h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H21Z"/><path d="M2 17h13l-5 11H2a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm17 0h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H14Z"/></svg>SRT Keeplist</div>
+    <div class="brand"><svg aria-hidden="true" width="34" height="31" viewBox="0 0 34 31" fill="currentColor"><path d="M2 2h20l-5 11H2a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm24 0h6a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H21Z"/><path d="M2 17h13l-5 11H2a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm17 0h13a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H14Z"/></svg>Trelline <span>Caption Cut</span></div>
     <div class="right"><span class="privacy"><svg><use href="#lock"/></svg>Files stay on your device</span>
+      <a href="trelline-caption-cut.zip" download class="webOnly" hidden>Download skill</a>
       <button id="guideBtn" class="plain"><svg><use href="#help"/></svg>Guide</button></div>
   </div></header>
   <main class="wrap">
     <div class="intro">
-      <div><h1>Recut your subtitles</h1><p>Keep the parts you used in your edit. The captions move with them.</p></div>
+      <div><h1>Recut your subtitles</h1><p>Pick the lines to keep or import a LosslessCut CSV. Export both the cut list and captions.</p></div>
       <div class="actions"><button id="reset" class="plain"><svg><use href="#refresh"/></svg>Load example</button>
+        <button id="csvExport" disabled>Export CSV</button>
         <button id="download" class="primary" disabled><svg><use href="#arrow"/></svg>Export SRT</button></div>
     </div>
     <section id="timeline" aria-label="Source and edited timeline">
@@ -42,9 +44,10 @@
         </div>
         <div id="filename"></div>
         <textarea aria-describedby="filename" placeholder="Paste SRT text or drop a .srt file here" id="source" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
-        <div class="head ranges"><h2><label for="cuts">Ranges to keep</label></h2><span id="count"></span></div>
-        <p id="hint">One range per line, in edit order. Use seconds or timestamps.</p>
+        <div class="head ranges"><h2><label for="cuts">Ranges to keep</label></h2><button id="importCsv"><svg><use href="#file"/></svg>Import CSV</button><input type="file" hidden id="csvInput" accept=".csv,.txt,text/csv,text/plain"></div>
+        <p id="hint">Use seconds, a LosslessCut CSV or caption positions like <code>cues 2-3, 5</code>.</p>
         <textarea id="cuts" aria-describedby="hint" placeholder="0 - 4.5&#10;8 - 12" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+        <div id="count" aria-live="polite"></div>
       </section>
       <section class="card preview">
         <div class="head"><h2>Output captions</h2>
@@ -58,12 +61,16 @@
         <div class="footnote"><span class="flag"></span><span>Check the wording where a cut shortened a caption. Select a row to edit.</span></div>
       </section>
     </div>
-    <footer><span>SRT Keeplist &nbsp;·&nbsp; v0.1.0 &nbsp;·&nbsp; MIT</span><span>Local session &nbsp;·&nbsp; Export before closing</span></footer>
+    <footer><span>Free &amp; open source &nbsp;·&nbsp; <a href="https://github.com/isa-2004/srt-keeplist" rel="noreferrer" target="_blank">SRT Keeplist on GitHub</a> &nbsp;·&nbsp; v0.2.0</span><a href="SRT-Keeplist.html" download class="webOnly" hidden>Save offline editor</a><span>Local session &nbsp;·&nbsp; Export before closing</span></footer>
   </main>
   <dialog id="guide" aria-labelledby="how">
     <button aria-label="Close guide" class="plain x"><svg><use href="#close"/></svg></button>
-    <h2 id="how">Using SRT Keeplist</h2>
+    <h2 id="how">Using Caption Cut</h2>
     <p>Open a UTF-8 .srt file or paste captions. Only the subtitle text and timing are needed. Your video stays in your editor.</p>
+    <h3>Cut by transcript</h3>
+    <p>Try <code>cues 2-3, 5, 8-9</code> with the example. Count caption blocks from 1 in file order, even if the IDs differ. A range keeps the silence between its lines. Reordering items reorders clips. Other speech overlapping the selected times may appear.</p>
+    <h3>Use LosslessCut</h3>
+    <p>Import your kept segments as CSV with seconds or timestamps. Avoid frame numbers, which look like seconds. Blank ends are markers and are skipped. Export CSV saves the original time ranges with generic clip names. Export SRT saves the retimed wording. Check joins against the render if cuts snapped to keyframes.</p>
     <h3>List the source ranges you kept</h3>
     <p>Use the original timeline from zero. Each row joins the previous one with no gap. Reorder or repeat rows to match your edit.</p>
     <pre>0 - 2.5

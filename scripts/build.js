@@ -22,6 +22,8 @@ function bundle() {
 if (require.main === module) {
   const destination = path.join(root, 'dist');
   fs.mkdirSync(destination, { recursive: true });
-  fs.writeFileSync(path.join(destination, 'SRT-Keeplist.html'), bundle());
+  const standalone = bundle();
+  fs.writeFileSync(path.join(destination, 'SRT-Keeplist.html'), standalone);
+  fs.writeFileSync(path.join(destination, 'index.html'), standalone);
 }
 module.exports = { bundle };
